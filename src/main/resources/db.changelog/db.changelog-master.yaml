@@ -180,3 +180,14 @@ databaseChangeLog:
           - sqlFile:
               path: migrations/postgres/016_allowed_enums.down.sql
               relativeToChangelogFile: true
+    - changeSet:
+        id: 017_configuration_rules_on_bom
+        author: chatgpt
+        changes:
+          - sqlFile:
+              path: migrations/postgres/017_configuration_rules_on_bom.up.sql
+              relativeToChangelogFile: true
+        rollback:
+          - sqlFile:
+              path: migrations/postgres/017_configuration_rules_on_bom.down.sql
+              relativeToChangelogFile: true
