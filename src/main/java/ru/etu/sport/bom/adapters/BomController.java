@@ -22,6 +22,7 @@ import ru.etu.sport.bom.application.BomService;
 import ru.etu.sport.bom.dto.BomResponse;
 import ru.etu.sport.bom.dto.CreateBomRequest;
 import ru.etu.sport.bom.dto.UpdateBomRequest;
+import ru.etu.sport.bom.dto.ConfiguredBomRequest;
 
 import ru.etu.sport.bom.dto.BomItemDto;
 import ru.etu.sport.bom.dto.BomTreeDto;
@@ -76,6 +77,9 @@ public class BomController {
     public ResponseEntity<BomTreeDto> getTree(@PathVariable Integer productId) {
         return ResponseEntity.ok(bomService.findBomTree(productId));
     }
+
+    @PostMapping("/calc/configured")
+    public ResponseEntity<List<BomItemDto>> calculateConfigured(@Valid @RequestBody ConfiguredBomRequest request) { return ResponseEntity.ok(bomService.calcConfiguredBom(request)); }
 
     @GetMapping("/calc")
     public ResponseEntity<List<BomItemDto>> calculateBom(

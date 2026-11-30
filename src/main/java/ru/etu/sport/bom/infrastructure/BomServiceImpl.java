@@ -10,6 +10,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Queue;
 import java.util.Set;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import ru.etu.sport.bom.dto.ConfigurationRule;
+import ru.etu.sport.bom.dto.ConfiguredBomRequest;
 
 import org.springframework.stereotype.Service;
 
@@ -58,6 +61,7 @@ public class BomServiceImpl implements BomService {
                 .quantity(request.getQuantity())
                 .forQuantity(request.getForQuantity())
                 .isBase(parent.getBaseProduct() == null ? Boolean.TRUE : Boolean.FALSE)
+                .configurationRule(serializeRule(request.getConfigurationRule()))
                 .build();
 
         changeService.create(new ProductChangeRequest(
@@ -105,6 +109,7 @@ public class BomServiceImpl implements BomService {
         if (request.getIsBase() != null) {
             entity.setIsBase(request.getIsBase());
         }
+        if (request.getConfigurationRule() != null) entity.setConfigurationRule(serializeRule(request.getConfigurationRule()));
 
         if (!entity.getParentProduct().equals(oldParentProduct)) {
             changeService.create(new ProductChangeRequest(
@@ -229,6 +234,7 @@ public class BomServiceImpl implements BomService {
             newProductBom.setForQuantity(bomEntity.getForQuantity());
             newProductBom.setMeasure(bomEntity.getMeasure());
             newProductBom.setIsBase(bomEntity.getIsBase());
+            newProductBom.setConfigurationRule(bomEntity.getConfigurationRule());
             bomRepository.save(newProductBom);
         }
     }
@@ -379,6 +385,33 @@ public class BomServiceImpl implements BomService {
             }
         }
     }
+
+
+    @Override public List<BomItemDto> calcConfiguredBom(ConfiguredBomRequest request) {
+        if(request.getParameters()==null) throw new IllegalArgumentException("parameters map is required");
+        Product root=productRepository.findById(Long.valueOf(request.getProductId())).orElseThrow(()->new EntityNotFoundException("Product not found: "+request.getProductId()));
+        Map<Integer,BomAccumulator> aggregated=new LinkedHashMap<>();
+        calculateConfiguredRecursive(root,request.getQuantity()==null?1.0:request.getQuantity(),new HashSet<>(),aggregated,request.getParameters());
+        return aggregated.values().stream().map(acc->new BomItemDto(ru.etu.sport.model.dto.response.ProductResponse.from(acc.product),acc.totalQuantity,acc.measure!=null?ru.etu.sport.measure.dto.MeasureResponse.from(acc.measure):null)).toList();
+    }
+    private void calculateConfiguredRecursive(Product current,double multiplier,Set<Integer> path,Map<Integer,BomAccumulator> aggregated,Map<Integer,Integer> config){
+        if(path.contains(current.getId()))throw new IllegalStateException("BOM cycle: "+current.getId()); path.add(current.getId());
+        for(BomEntity line:bomRepository.findAllByParentProduct(current)){
+            if(!ruleMatches(line.getConfigurationRule(),config))continue;
+            Product component=line.getComponent();double needed=multiplier*((double)line.getQuantity()/line.getForQuantity());
+            List<BomEntity> nested=bomRepository.findAllByParentProduct(component);
+            if(nested.isEmpty())aggregated.compute(component.getId(),(id,acc)->{if(acc==null)return new BomAccumulator(component,needed,line.getMeasure());acc.totalQuantity+=needed;return acc;});
+            else calculateConfiguredRecursive(component,needed,new HashSet<>(path),aggregated,config);
+        }
+    }
+    private boolean ruleMatches(String json,Map<Integer,Integer> config){
+        if(json==null||json.isBlank())return true;
+        try{ConfigurationRule rule=new ObjectMapper().readValue(json,ConfigurationRule.class);
+            if(rule.getClauses()==null||rule.getClauses().isEmpty())return false;
+            return rule.getClauses().stream().anyMatch(clause->clause.stream().allMatch(cond->config.containsKey(cond.getParameterId())&&config.get(cond.getParameterId()).equals(cond.getValue())));
+        }catch(Exception e){throw new IllegalStateException("Invalid BOM configuration rule JSON",e);}
+    }
+    private String serializeRule(ConfigurationRule rule){if(rule==null)return null;try{return new ObjectMapper().writeValueAsString(rule);}catch(Exception e){throw new IllegalArgumentException("Unable to serialize rule",e);}}
 
     private static class BomAccumulator {
         Product product;
