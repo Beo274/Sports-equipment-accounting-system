@@ -1,0 +1,1 @@
+ALTER TABLE bom ADD COLUMN IF NOT EXISTS quantity_parameter_id INTEGER;

@@ -62,6 +62,7 @@ public class BomServiceImpl implements BomService {
                 .forQuantity(request.getForQuantity())
                 .isBase(parent.getBaseProduct() == null ? Boolean.TRUE : Boolean.FALSE)
                 .configurationRule(serializeRule(request.getConfigurationRule()))
+                .quantityParameterId(request.getQuantityParameterId())
                 .build();
 
         changeService.create(new ProductChangeRequest(
@@ -110,6 +111,7 @@ public class BomServiceImpl implements BomService {
             entity.setIsBase(request.getIsBase());
         }
         if (request.getConfigurationRule() != null) entity.setConfigurationRule(serializeRule(request.getConfigurationRule()));
+        if (request.getQuantityParameterId() != null) entity.setQuantityParameterId(request.getQuantityParameterId());
 
         if (!entity.getParentProduct().equals(oldParentProduct)) {
             changeService.create(new ProductChangeRequest(
@@ -235,6 +237,7 @@ public class BomServiceImpl implements BomService {
             newProductBom.setMeasure(bomEntity.getMeasure());
             newProductBom.setIsBase(bomEntity.getIsBase());
             newProductBom.setConfigurationRule(bomEntity.getConfigurationRule());
+            newProductBom.setQuantityParameterId(bomEntity.getQuantityParameterId());
             bomRepository.save(newProductBom);
         }
     }
@@ -398,7 +401,7 @@ public class BomServiceImpl implements BomService {
         if(path.contains(current.getId()))throw new IllegalStateException("BOM cycle: "+current.getId()); path.add(current.getId());
         for(BomEntity line:bomRepository.findAllByParentProduct(current)){
             if(!ruleMatches(line.getConfigurationRule(),config))continue;
-            Product component=line.getComponent();double needed=multiplier*((double)line.getQuantity()/line.getForQuantity());
+            Product component=line.getComponent();\n            double factor=(double)line.getQuantity()/line.getForQuantity();\n            if(line.getQuantityParameterId()!=null){\n                Integer configuredQty=config.get(line.getQuantityParameterId());\n                if(configuredQty==null) throw new IllegalArgumentException("Missing quantity parameter: "+line.getQuantityParameterId());\n                factor*=configuredQty;\n            }\n            double needed=multiplier*factor;\n            if(needed==0) continue;
             List<BomEntity> nested=bomRepository.findAllByParentProduct(component);
             if(nested.isEmpty())aggregated.compute(component.getId(),(id,acc)->{if(acc==null)return new BomAccumulator(component,needed,line.getMeasure());acc.totalQuantity+=needed;return acc;});
             else calculateConfiguredRecursive(component,needed,new HashSet<>(path),aggregated,config);

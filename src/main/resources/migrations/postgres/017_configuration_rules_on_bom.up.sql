@@ -1,1 +1,0 @@
-ALTER TABLE bom ADD COLUMN IF NOT EXISTS configuration_rule TEXT;

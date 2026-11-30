@@ -12,7 +12,8 @@ public record BomResponse(
         Integer quantity,
         Integer forQuantity,
         Boolean isBase,
-        String configurationRule
+        String configurationRule,
+        Integer quantityParameterId
 ) {
     public static BomResponse from(BomEntity e) {
         return new BomResponse(
@@ -23,7 +24,8 @@ public record BomResponse(
                 e.getQuantity(),
                 e.getForQuantity(),
                 e.getIsBase(),
-                e.getConfigurationRule()
+                e.getConfigurationRule(),
+                e.getQuantityParameterId()
         );
     }
 }

@@ -1,1 +1,0 @@
-DROP TABLE IF EXISTS product_parameter_allowed_values;

@@ -34,4 +34,6 @@ public class CreateBomRequest {
     Boolean isBase = true;
 
     ru.etu.sport.bom.dto.ConfigurationRule configurationRule;
+
+    Integer quantityParameterId;
 }
