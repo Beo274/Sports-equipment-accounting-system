@@ -182,7 +182,7 @@ databaseChangeLog:
               relativeToChangelogFile: true
     - changeSet:
         id: 017_configuration_rules_on_bom
-        author: chatgpt
+        author: noname
         changes:
           - sqlFile:
               path: migrations/postgres/017_configuration_rules_on_bom.up.sql
