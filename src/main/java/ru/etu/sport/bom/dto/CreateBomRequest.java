@@ -32,4 +32,6 @@ public class CreateBomRequest {
 
     @JsonProperty("isBase")
     Boolean isBase = true;
+
+    ru.etu.sport.bom.dto.ConfigurationRule configurationRule;
 }

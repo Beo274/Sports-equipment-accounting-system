@@ -57,4 +57,7 @@ public class BomEntity {
 
     @Column (name = "is_base")
     private Boolean isBase;
+
+    @Column(name = "configuration_rule", columnDefinition = "text")
+    private String configurationRule;
 }

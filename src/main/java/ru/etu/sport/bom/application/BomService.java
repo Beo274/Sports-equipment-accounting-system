@@ -30,4 +30,5 @@ public interface BomService {
     List<BomItemDto> calcBom(Integer productId, double quantity);
 
     List<BomItemDto> calcBom(Integer productId, double quantity, Integer classId);
+    List<BomItemDto> calcConfiguredBom(ru.etu.sport.bom.dto.ConfiguredBomRequest request);
 }

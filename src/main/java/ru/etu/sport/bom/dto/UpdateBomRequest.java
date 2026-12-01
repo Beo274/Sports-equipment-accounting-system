@@ -38,4 +38,6 @@ public class UpdateBomRequest {
         @JsonProperty("isBase")
         @JsonSetter(nulls = Nulls.SKIP)
         Boolean isBase;
+
+        ru.etu.sport.bom.dto.ConfigurationRule configurationRule;
 }

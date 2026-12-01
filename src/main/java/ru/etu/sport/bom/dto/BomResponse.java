@@ -11,7 +11,8 @@ public record BomResponse(
         MeasureResponse measureUnit,
         Integer quantity,
         Integer forQuantity,
-        Boolean isBase
+        Boolean isBase,
+        String configurationRule
 ) {
     public static BomResponse from(BomEntity e) {
         return new BomResponse(
@@ -21,7 +22,8 @@ public record BomResponse(
                 e.getMeasure() != null ? MeasureResponse.from(e.getMeasure()) : null,
                 e.getQuantity(),
                 e.getForQuantity(),
-                e.getIsBase()
+                e.getIsBase(),
+                e.getConfigurationRule()
         );
     }
 }
