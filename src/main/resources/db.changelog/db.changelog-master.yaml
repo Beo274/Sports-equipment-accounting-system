@@ -191,3 +191,15 @@ databaseChangeLog:
           - sqlFile:
               path: migrations/postgres/017_configuration_rules_on_bom.down.sql
               relativeToChangelogFile: true
+    - changeSet:
+        id: 018_bom_quantity_parameter
+        author: noname
+        changes:
+          - sqlFile:
+              path: migrations/postgres/018_bom_quantity_parameter.up.sql
+              relativeToChangelogFile: true
+        rollback:
+          - sqlFile:
+              path: migrations/postgres/018_bom_quantity_parameter.down.sql
+              relativeToChangelogFile: true
+

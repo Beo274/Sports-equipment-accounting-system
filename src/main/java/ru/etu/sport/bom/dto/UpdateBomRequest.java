@@ -40,4 +40,7 @@ public class UpdateBomRequest {
         Boolean isBase;
 
         ru.etu.sport.bom.dto.ConfigurationRule configurationRule;
+
+        @JsonSetter(nulls = Nulls.SKIP)
+        Integer quantityParameterId;
 }

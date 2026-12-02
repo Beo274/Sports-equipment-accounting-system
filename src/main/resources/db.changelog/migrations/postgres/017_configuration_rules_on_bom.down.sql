@@ -1,1 +1,0 @@
-ALTER TABLE bom DROP COLUMN IF EXISTS configuration_rule;

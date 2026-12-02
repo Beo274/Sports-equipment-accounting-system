@@ -60,4 +60,7 @@ public class BomEntity {
 
     @Column(name = "configuration_rule", columnDefinition = "text")
     private String configurationRule;
+
+    @Column(name = "quantity_parameter_id")
+    private Integer quantityParameterId;
 }

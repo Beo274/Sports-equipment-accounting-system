@@ -1,0 +1,1 @@
+ALTER TABLE bom DROP COLUMN IF EXISTS quantity_parameter_id;
