@@ -1,4 +1,4 @@
-import { API_CONFIG } from "@/lib/api";
+import { API_CONFIG } from "@/lib/api/config";
 import CreateCategoryDto from "@/lib/dto/createCategoryDto";
 import ApiError from "@/types/apiError";
 import { Category, CategoryWithLevel } from "@/types/category";

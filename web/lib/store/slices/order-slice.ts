@@ -1,0 +1,397 @@
+import { toast } from "@/components/ui/toast";
+import { apiRequest, StatusMapping } from "@/lib/api/client";
+import ApiError from "@/types/apiError";
+import { OrderStatus } from "@/types/orders/order";
+import {
+  CreateOrderDto,
+  CreateOrderPositionDto,
+  UpdateOrderPositionDto,
+} from "@/types/orders/request";
+import { OrderResponse } from "@/types/orders/response";
+import { create } from "zustand";
+
+interface OrderState {
+  orders: OrderResponse[];
+  organizationId: number | null;
+
+  error: ApiError | string | null;
+  loading: boolean;
+  clearError: () => void;
+
+  orderDetails: {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    selectedOrderId: number | null;
+
+    selectOrder: (id: number) => void;
+  };
+
+  addPositionModal: {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+
+    toOrder: number | null;
+    setToOrder: (id: number) => void;
+  };
+
+  clearOrders: () => void;
+  fetchOrders: () => Promise<void>;
+  createOrder: (req: CreateOrderDto) => Promise<OrderResponse | undefined>;
+  addPosition: (
+    id: number,
+    req: CreateOrderPositionDto,
+  ) => Promise<OrderResponse | undefined>;
+  deleteOrder: (id: number) => Promise<void>;
+  deleteOrderPosition: (orderId: number, position: number) => Promise<void>;
+  updateOrderPosition: (
+    id: number,
+    position: number,
+    req: UpdateOrderPositionDto,
+  ) => Promise<OrderResponse | undefined>;
+  updateOrderItemQuantity: (
+    orderId: number,
+    itemId: number,
+    quantity: number,
+  ) => void;
+  changeOrderStatus: (
+    id: number,
+    status: OrderStatus,
+  ) => Promise<OrderResponse | undefined>;
+  setOrganizationId: (id: number | null) => void;
+}
+
+export const useOrderSlice = create<OrderState>((set, state) => ({
+  orders: [],
+  loading: false,
+  organizationId: null,
+  error: null,
+
+  orderDetails: {
+    open: false,
+    selectedOrderId: null,
+
+    onOpenChange(open) {
+      if (open) {
+        set((state) => ({
+          ...state,
+          orderDetails: { ...state.orderDetails, open: true },
+        }));
+      } else {
+        set((state) => ({
+          ...state,
+          orderDetails: {
+            ...state.orderDetails,
+            open: false,
+            selectedOrderId: null,
+          },
+        }));
+      }
+    },
+
+    selectOrder(id) {
+      set((state) => ({
+        ...state,
+        orderDetails: {
+          ...state.orderDetails,
+          selectedOrderId: id,
+        },
+      }));
+    },
+  },
+
+  addPositionModal: {
+    open: false,
+    onOpenChange(open) {
+      if (open) {
+        set((state) => ({
+          ...state,
+          addPositionModal: { ...state.addPositionModal, open: true },
+        }));
+      } else {
+        set((state) => ({
+          ...state,
+          addPositionModal: {
+            ...state.addPositionModal,
+            open: false,
+            toOrder: null,
+          },
+        }));
+      }
+    },
+
+    toOrder: null,
+    setToOrder(id) {
+      set((state) => ({
+        addPositionModal: {
+          ...state.addPositionModal,
+          toOrder: id,
+        },
+      }));
+    },
+  },
+
+  clearError() {
+    set({ error: null });
+  },
+
+  async fetchOrders() {
+    try {
+      set({ loading: true });
+
+      let orders: OrderResponse[];
+      if (state().organizationId !== null) {
+        orders = await apiRequest(`/order/organization/${this.organizationId}`);
+      } else {
+        orders = await apiRequest(`/order`);
+      }
+
+      set({ orders: orders });
+    } catch (error) {
+      set({ error: error instanceof ApiError ? error : "Ошибка" });
+
+      toast.add({
+        title: "Ошибка получения заказов",
+        description:
+          error instanceof ApiError
+            ? `${statusMapping.get[error.status]}: ${error.message}`
+            : "Неизвестная ошибка при запросе",
+        onClose() {
+          set({ error: null });
+        },
+        type: "error",
+      });
+    } finally {
+      set({ loading: false });
+    }
+  },
+
+  async createOrder(req) {
+    try {
+      set({ loading: true });
+
+      const order: OrderResponse = await apiRequest(`/order`, {
+        method: "POST",
+        body: JSON.stringify(req),
+      });
+
+      return order;
+    } catch (error) {
+      set({ error: error instanceof ApiError ? error : "Ошибка" });
+
+      toast.add({
+        title: "Ошибка создания заказа",
+        description:
+          error instanceof ApiError
+            ? `${statusMapping.createOrder[error.status]}: ${error.message}`
+            : "Неизвестная ошибка при запросе",
+        onClose() {
+          set({ error: null });
+        },
+        type: "error",
+      });
+    } finally {
+      set({ loading: false });
+    }
+  },
+
+  async addPosition(id, req) {
+    try {
+      set({ loading: true });
+
+      const order: OrderResponse = await apiRequest(`/order/${id}`, {
+        method: "POST",
+        body: JSON.stringify(req),
+      });
+
+      return order;
+    } catch (error) {
+      set({ error: error instanceof ApiError ? error : "Ошибка" });
+
+      toast.add({
+        title: "Ошибка добавления позиции",
+        description:
+          error instanceof ApiError
+            ? `${statusMapping.addPosition[error.status]}: ${error.message}`
+            : "Неизвестная ошибка при запросе",
+        onClose() {
+          set({ error: null });
+        },
+        type: "error",
+      });
+    } finally {
+      set({ loading: false });
+    }
+  },
+
+  async deleteOrder(id) {
+    try {
+      set({ loading: true });
+
+      await apiRequest(`/order/${id}`, { method: "DELETE" });
+    } catch (error) {
+      set({ error: error instanceof ApiError ? error : "Ошибка" });
+
+      toast.add({
+        title: "Ошибка удаления заказа",
+        description:
+          error instanceof ApiError
+            ? `${statusMapping.deleteOrder[error.status]}: ${error.message}`
+            : "Неизвестная ошибка при запросе",
+        onClose() {
+          set({ error: null });
+        },
+        type: "error",
+      });
+    } finally {
+      set({ loading: false });
+    }
+  },
+
+  async deleteOrderPosition(orderId, position) {
+    try {
+      set({ loading: true });
+
+      await apiRequest(`/order/${orderId}/${position}`, { method: "DELETE" });
+    } catch (error) {
+      set({ error: error instanceof ApiError ? error : "Ошибка" });
+
+      toast.add({
+        title: "Ошибка получения заказов",
+        description:
+          error instanceof ApiError
+            ? `${statusMapping.deleteOrderPosition[error.status]}: ${error.message}`
+            : "Неизвестная ошибка при запросе",
+        onClose() {
+          set({ error: null });
+        },
+        type: "error",
+      });
+    } finally {
+      set({ loading: false });
+    }
+  },
+
+  async updateOrderPosition(id, position, req) {
+    try {
+      set({ loading: true });
+
+      const order: OrderResponse = await apiRequest(
+        `/order/${id}/${position}`,
+        { method: "PATCH", body: JSON.stringify(req) },
+      );
+
+      return order;
+    } catch (error) {
+      set({ error: error instanceof ApiError ? error : "Ошибка" });
+
+      toast.add({
+        title: "Ошибка обновления позиции",
+        description:
+          error instanceof ApiError
+            ? `${statusMapping.updateOrderPosition[error.status]}: ${error.message}`
+            : "Неизвестная ошибка при запросе",
+        onClose() {
+          set({ error: null });
+        },
+        type: "error",
+      });
+    } finally {
+      set({ loading: false });
+    }
+  },
+
+  async changeOrderStatus(id, status) {
+    try {
+      set({ loading: true });
+
+      const order: OrderResponse = await apiRequest(
+        `/order/${id}?status=${status}`,
+        { method: "PUT" },
+      );
+
+      return order;
+    } catch (error) {
+      set({ error: error instanceof ApiError ? error : "Ошибка" });
+
+      toast.add({
+        title: "Ошибка обновления позиции",
+        description:
+          error instanceof ApiError
+            ? `${statusMapping.updateOrderPosition[error.status]}: ${error.message}`
+            : "Неизвестная ошибка при запросе",
+        onClose() {
+          set({ error: null });
+        },
+        type: "error",
+      });
+    } finally {
+      set({ loading: false });
+    }
+  },
+
+  updateOrderItemQuantity: (orderId, itemId, quantity) =>
+    set((state) => {
+      const order = state.orders.find((o) => o.id === orderId);
+
+      if (!order || order.id !== orderId) {
+        return state;
+      }
+
+      const items = order.items.map((item) =>
+        item.id === itemId ? { ...item, quantity } : item,
+      );
+
+      const cost = items.reduce(
+        (sum, item) => sum + item.unitPrice * item.quantity,
+        0,
+      );
+
+      return {
+        orders: state.orders.map((order) =>
+          order.id === orderId ? { ...order, items, cost } : order,
+        ),
+      };
+    }),
+
+  setOrganizationId(id) {
+    set({ organizationId: id });
+  },
+
+  clearOrders() {
+    set({ orders: [] });
+  },
+}));
+
+const statusMapping: StatusMapping = {
+  get: {
+    500: "Ошибка сервера",
+  },
+  createOrder: {
+    500: "Ошибка сервера",
+    400: "Некорректные параметры заказа",
+    404: "Организация не найдена",
+  },
+  addPosition: {
+    500: "Ошибка сервера",
+    400: "Некорректные параметры позиции",
+    404: "Изделие не найдено",
+  },
+  deleteOrder: {
+    500: "Ошибка сервера",
+    404: "Заказ не найден",
+  },
+  deleteOrderPosition: {
+    500: "Ошибка сервера",
+    404: "Позиция или заказ не найдены",
+  },
+  updateOrderPosition: {
+    500: "Ошибка сервера",
+    404: "Позиция или заказ не найдены",
+    400: "Некорректные параметры позиции",
+  },
+  changeOrderStatus: {
+    500: "Ошибка сервера",
+    404: "Заказ не найден",
+    400: "Некорретный статус заказа",
+  },
+} as const;

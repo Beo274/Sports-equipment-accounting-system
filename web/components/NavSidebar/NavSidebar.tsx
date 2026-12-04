@@ -14,10 +14,10 @@ import MeasuresDialog from "../dialog/MeasuresDialog";
 import { Button } from "../ui/button";
 
 interface NavSidebarProps {
-  routes: RouteDescrioption[];
+  routes: RouteDescription[];
 }
 
-export interface RouteDescrioption {
+export interface RouteDescription {
   name: string;
   href: string;
 }
@@ -46,7 +46,7 @@ export default function NavSidebar(props: NavSidebarProps) {
             <SidebarMenuItem>
               <Button
                 variant="ghost"
-                className="hover:bg-accent hover:text-background font-normal p-1"
+                className="bg-accent font-normal p-1 cursor-pointer"
                 type="button"
                 onClick={() => setMeasuresOpen(true)}
               >

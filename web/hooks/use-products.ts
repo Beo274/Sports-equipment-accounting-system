@@ -1,4 +1,4 @@
-import { API_CONFIG } from "@/lib/api";
+import { API_CONFIG } from "@/lib/api/config";
 import CreateProductDto from "@/lib/dto/createProductDto";
 import GetAllProductsResponseDto from "@/lib/dto/getAllProductsResponseDto";
 import ApiError from "@/types/apiError";

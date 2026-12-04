@@ -1,4 +1,4 @@
-import { API_CONFIG } from "@/lib/api";
+import { API_CONFIG } from "@/lib/api/config";
 import {
   CreateClassParameterDto,
   CreateProductParameterDto,

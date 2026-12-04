@@ -1,6 +1,7 @@
 "use client";
-import { RouteDescrioption } from "@/components/NavSidebar/NavSidebar";
+import { RouteDescription } from "@/components/NavSidebar/NavSidebar";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { Toaster } from "@/components/ui/toast";
 import { StoreProvider } from "@/lib/store/store";
 import dynamic from "next/dynamic";
 import { ReactNode } from "react";
@@ -9,7 +10,7 @@ const NavSidebar = dynamic(() => import("@/components/NavSidebar/NavSidebar"), {
   ssr: false,
 });
 
-const appRoutes: RouteDescrioption[] = [
+const appRoutes: RouteDescription[] = [
   {
     name: "Главная",
     href: "/home",
@@ -30,6 +31,10 @@ const appRoutes: RouteDescrioption[] = [
     name: "Изделия",
     href: "/products",
   },
+  {
+    name: "Заказы",
+    href: "/orders",
+  },
 ];
 
 export default function ClientLayout({ children }: { children: ReactNode }) {
@@ -40,6 +45,7 @@ export default function ClientLayout({ children }: { children: ReactNode }) {
         <SidebarTrigger className="hover:bg-accent" size="lg" />
         {children}
       </SidebarProvider>
+      <Toaster />
     </StoreProvider>
   );
 }

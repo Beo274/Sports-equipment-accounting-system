@@ -1,4 +1,4 @@
-import { API_CONFIG } from "@/lib/api";
+import { API_CONFIG } from "@/lib/api/config";
 import CreateEnumerationDto from "@/lib/dto/createEnumerationDto";
 import CreateEnumerationValueDto from "@/lib/dto/createEnumerationValueDto";
 import UpdateEnumerationValueDto from "@/lib/dto/updateEnumerationValueDto";

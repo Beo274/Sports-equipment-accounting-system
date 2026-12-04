@@ -1,4 +1,4 @@
-import { API_CONFIG } from "@/lib/api";
+import { API_CONFIG } from "@/lib/api/config";
 import { CreateMeasureDto } from "@/lib/dto/createMeasureDto";
 import MeasureUnit from "@/types/measureUnit";
 import { ApiError } from "next/dist/server/api-utils";
