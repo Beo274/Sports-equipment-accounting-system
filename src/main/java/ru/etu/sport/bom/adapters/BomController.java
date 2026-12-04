@@ -79,7 +79,9 @@ public class BomController {
     }
 
     @PostMapping("/calc/configured")
-    public ResponseEntity<List<BomItemDto>> calculateConfigured(@Valid @RequestBody ConfiguredBomRequest request) { return ResponseEntity.ok(bomService.calcConfiguredBom(request)); }
+    public ResponseEntity<List<BomItemDto>> calculateConfigured(@Valid @RequestBody ConfiguredBomRequest request) {
+        return ResponseEntity.ok(bomService.calcConfiguredBom(request));
+    }
 
     @GetMapping("/calc")
     public ResponseEntity<List<BomItemDto>> calculateBom(
