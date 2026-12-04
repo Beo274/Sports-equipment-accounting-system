@@ -128,11 +128,21 @@ public class OrderSerivceImpl implements OrderService {
             throw new ValidationException("Cannot remove item from a closed order");
         }
 
+        OrderItem item;
+
         try {
-            order.removeItem(positionNumber, orderItemRepository);
+            item = order.getItem(positionNumber);
         } catch (IndexOutOfBoundsException error) {
-            throw new EntityNotFoundException("Position not found: " + positionNumber);
+            throw new EntityNotFoundException(
+                "Position not found: " + positionNumber
+            );
         }
+
+        order.removeItem(item);
+
+        orderItemRepository.flush();
+
+        order.reindexItems();
     }
 
     @Override

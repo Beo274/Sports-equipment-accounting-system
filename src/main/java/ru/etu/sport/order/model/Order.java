@@ -3,6 +3,7 @@ package ru.etu.sport.order.model;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.JdbcTypeCode;
@@ -20,6 +21,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -57,6 +59,7 @@ public class Order {
         orphanRemoval = true
     )
     @Builder.Default
+    @OrderBy("positionNumber ASC")
     List<OrderItem> items = new ArrayList<>();
 
     @Column(name = "created_at", columnDefinition = "TIMESTAMPTZ", nullable = false, updatable = false)
@@ -65,7 +68,12 @@ public class Order {
 
     public OrderItem addItem(OrderItem item) {
         for (OrderItem orderItem : items) {
-            if (orderItem.getProduct().getId() == item.getProduct().getId()) {
+            if (
+              Objects.equals(
+                orderItem.getProduct().getId(),
+                item.getProduct().getId()
+              )
+            ) {
                 orderItem.setQuantity(orderItem.getQuantity() + item.getQuantity());
                 orderItem.setUnitPrice(item.getUnitPrice());
 
@@ -83,6 +91,7 @@ public class Order {
 
     public void removeItem(OrderItem item) {
         items.remove(item);
+        item.setOrder(null);
         reindexItems();
     }
 
@@ -107,7 +116,7 @@ public class Order {
         return items.get(position.intValue() - 1);
     }
 
-    private void reindexItems() {
+    public void reindexItems() {
         for (Integer i = 0; i < items.size(); i++) {
             items.get(i).setPositionNumber(i.longValue() + 1);
         }
