@@ -3,6 +3,7 @@ import { Item, ItemActions, ItemContent } from "../ui/item";
 import { Button } from "../ui/button";
 import { Minus, Plus, Trash } from "lucide-react";
 import { useOrderSlice } from "@/lib/store/slices/order-slice";
+import EditableNumberLabel from "../ui/editable-number-label";
 
 interface OrderItemProps {
   orderId: number;
@@ -14,8 +15,10 @@ const MAX_QUANTITY = 25;
 export default function OrderItem({ orderId, orderItem }: OrderItemProps) {
   const {
     deleteOrderPosition,
+    deleteOrderItem,
     updateOrderPosition,
     updateOrderItemQuantity,
+    updateOrderItemPrice,
     loading,
   } = useOrderSlice();
 
@@ -39,7 +42,11 @@ export default function OrderItem({ orderId, orderItem }: OrderItemProps) {
     }
   };
 
-  const handleDeletePosition = () => {};
+  const handleDeletePosition = () => {
+    deleteOrderItem(orderId, orderItem.id);
+
+    deleteOrderPosition(orderId, orderItem.position);
+  };
 
   return (
     <Item>
@@ -47,7 +54,20 @@ export default function OrderItem({ orderId, orderItem }: OrderItemProps) {
         <span>
           {orderItem.position}: {orderItem.product.name}
         </span>
-        <span className="pl-4">Цена: {orderItem.unitPrice}</span>
+        <span className="pl-4">
+          Цена:{" "}
+          <EditableNumberLabel
+            value={orderItem.unitPrice}
+            onChange={(price) => {
+              updateOrderItemPrice(orderId, orderItem.id, price);
+
+              updateOrderPosition(orderId, orderItem.position, {
+                unitPrice: price,
+              });
+            }}
+            disabled={loading}
+          />
+        </span>
       </ItemContent>
       <ItemActions>
         <Button

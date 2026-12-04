@@ -34,7 +34,6 @@ interface OrderState {
     setToOrder: (id: number) => void;
   };
 
-  clearOrders: () => void;
   fetchOrders: () => Promise<void>;
   createOrder: (req: CreateOrderDto) => Promise<OrderResponse | undefined>;
   addPosition: (
@@ -48,16 +47,24 @@ interface OrderState {
     position: number,
     req: UpdateOrderPositionDto,
   ) => Promise<OrderResponse | undefined>;
+  changeOrderStatus: (
+    id: number,
+    status: OrderStatus,
+  ) => Promise<OrderResponse | undefined>;
+
   updateOrderItemQuantity: (
     orderId: number,
     itemId: number,
     quantity: number,
   ) => void;
-  changeOrderStatus: (
-    id: number,
-    status: OrderStatus,
-  ) => Promise<OrderResponse | undefined>;
+  updateOrderItemPrice: (
+    orderId: number,
+    itemId: number,
+    unitPrice: number,
+  ) => void;
   setOrganizationId: (id: number | null) => void;
+  clearOrders: () => void;
+  deleteOrderItem: (orderId: number, itemId: number) => void;
 }
 
 export const useOrderSlice = create<OrderState>((set, state) => ({
@@ -153,7 +160,7 @@ export const useOrderSlice = create<OrderState>((set, state) => ({
         title: "Ошибка получения заказов",
         description:
           error instanceof ApiError
-            ? `${statusMapping.get[error.status]}: ${error.message}`
+            ? statusMapping.get[error.status]
             : "Неизвестная ошибка при запросе",
         onClose() {
           set({ error: null });
@@ -182,7 +189,7 @@ export const useOrderSlice = create<OrderState>((set, state) => ({
         title: "Ошибка создания заказа",
         description:
           error instanceof ApiError
-            ? `${statusMapping.createOrder[error.status]}: ${error.message}`
+            ? statusMapping.createOrder[error.status]
             : "Неизвестная ошибка при запросе",
         onClose() {
           set({ error: null });
@@ -211,7 +218,7 @@ export const useOrderSlice = create<OrderState>((set, state) => ({
         title: "Ошибка добавления позиции",
         description:
           error instanceof ApiError
-            ? `${statusMapping.addPosition[error.status]}: ${error.message}`
+            ? statusMapping.addPosition[error.status]
             : "Неизвестная ошибка при запросе",
         onClose() {
           set({ error: null });
@@ -235,7 +242,7 @@ export const useOrderSlice = create<OrderState>((set, state) => ({
         title: "Ошибка удаления заказа",
         description:
           error instanceof ApiError
-            ? `${statusMapping.deleteOrder[error.status]}: ${error.message}`
+            ? statusMapping.deleteOrder[error.status]
             : "Неизвестная ошибка при запросе",
         onClose() {
           set({ error: null });
@@ -259,7 +266,7 @@ export const useOrderSlice = create<OrderState>((set, state) => ({
         title: "Ошибка получения заказов",
         description:
           error instanceof ApiError
-            ? `${statusMapping.deleteOrderPosition[error.status]}: ${error.message}`
+            ? statusMapping.deleteOrderPosition[error.status]
             : "Неизвестная ошибка при запросе",
         onClose() {
           set({ error: null });
@@ -288,7 +295,7 @@ export const useOrderSlice = create<OrderState>((set, state) => ({
         title: "Ошибка обновления позиции",
         description:
           error instanceof ApiError
-            ? `${statusMapping.updateOrderPosition[error.status]}: ${error.message}`
+            ? statusMapping.updateOrderPosition[error.status]
             : "Неизвестная ошибка при запросе",
         onClose() {
           set({ error: null });
@@ -317,7 +324,7 @@ export const useOrderSlice = create<OrderState>((set, state) => ({
         title: "Ошибка обновления позиции",
         description:
           error instanceof ApiError
-            ? `${statusMapping.updateOrderPosition[error.status]}: ${error.message}`
+            ? statusMapping.updateOrderPosition[error.status]
             : "Неизвестная ошибка при запросе",
         onClose() {
           set({ error: null });
@@ -360,6 +367,49 @@ export const useOrderSlice = create<OrderState>((set, state) => ({
   clearOrders() {
     set({ orders: [] });
   },
+
+  updateOrderItemPrice(orderId, itemId, unitPrice) {
+    set((state) => {
+      const order = state.orders.find((o) => o.id === orderId);
+
+      if (!order || order.id !== orderId) {
+        return state;
+      }
+
+      const items = order.items.map((item) =>
+        item.id === itemId ? { ...item, unitPrice } : item,
+      );
+
+      const cost = items.reduce(
+        (sum, item) => sum + item.unitPrice * item.quantity,
+        0,
+      );
+
+      return {
+        orders: state.orders.map((order) =>
+          order.id === orderId ? { ...order, items, cost } : order,
+        ),
+      };
+    });
+  },
+
+  deleteOrderItem(orderId, itemId) {
+    set((state) => {
+      const order = state.orders.find((o) => o.id === orderId);
+
+      if (!order || order.id !== orderId) {
+        return state;
+      }
+
+      const items = order.items.filter((item) => item.id !== itemId);
+
+      return {
+        orders: state.orders.map((order) =>
+          order.id === orderId ? { ...order, items } : order,
+        ),
+      };
+    });
+  },
 }));
 
 const statusMapping: StatusMapping = {
@@ -373,7 +423,7 @@ const statusMapping: StatusMapping = {
   },
   addPosition: {
     500: "Ошибка сервера",
-    400: "Некорректные параметры позиции",
+    400: "Нельзя добавить типовой продукт",
     404: "Изделие не найдено",
   },
   deleteOrder: {

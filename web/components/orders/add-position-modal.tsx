@@ -2,17 +2,10 @@ import { useEffect } from "react";
 import { Dialog, DialogContent, DialogFooter, DialogTitle } from "../ui/dialog";
 import { useProductSlice } from "@/lib/store/slices/product-slice";
 import { CreateOrderPositionDto } from "@/types/orders/request";
-import { Controller, useForm, useWatch } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { Button } from "../ui/button";
 import { Label } from "../ui/label";
 import { Input } from "../ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "../ui/select";
 import { Field } from "../ui/field";
 import {
   Combobox,
@@ -51,8 +44,6 @@ export default function AddPositionModal({
       unitPrice: 1,
     },
   });
-
-  const productId = useWatch(form).productId;
 
   useEffect(() => {
     if (isOpen) {
