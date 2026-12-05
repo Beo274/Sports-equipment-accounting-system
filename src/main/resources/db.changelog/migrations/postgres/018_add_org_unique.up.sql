@@ -1,0 +1,1 @@
+ALTER TABLE organization ADD CONSTRAINT unique_name UNIQUE (name);

@@ -191,3 +191,14 @@ databaseChangeLog:
           - sqlFile:
               path: migrations/postgres/017_configuration_rules_on_bom.down.sql
               relativeToChangelogFile: true
+    - changeSet:
+        id: 018_org_unique
+        author: noname
+        changes:
+          - sqlFile:
+              path: migrations/postgres/018_add_org_unique.up.sql
+              relativeToChangelogFile: true
+        rollback:
+          - sqlFile:
+              path: migrations/postgres/018_add_org_unique.down.sql
+              relativeToChangelogFile: true

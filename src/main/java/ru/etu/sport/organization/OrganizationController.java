@@ -2,6 +2,7 @@ package ru.etu.sport.organization;
 
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -12,6 +13,8 @@ import ru.etu.sport.organization.model.Organization;
 
 import java.util.List;
 
+import org.apache.coyote.BadRequestException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -41,8 +44,13 @@ public class OrganizationController {
         Organization organization = new Organization();
         organization.setName(dto.getName());
         
-        organization = organizationRepository.save(organization);
-
+        try {
+          organization = organizationRepository.save(organization);
+          organizationRepository.flush();
+        } catch (DataIntegrityViolationException e) {
+          throw new ResponseStatusException(HttpStatus.CONFLICT, "Organization name already taken");
+        }
+        
         return ResponseEntity.status(HttpStatus.CREATED).body(
             new OrganizationResponse(organization.getId(), organization.getName())
         );

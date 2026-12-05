@@ -1,0 +1,1 @@
+ALTER TABLE organization DROP CONSTRAINT unique_name;
