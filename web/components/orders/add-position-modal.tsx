@@ -108,37 +108,6 @@ export default function AddPositionModal({
               }}
             />
 
-            {/* <Controller
-              control={form.control}
-              name="productId"
-              rules={{ required: "Выберите изделие" }}
-              render={({ field }) => (
-                <Select
-                  value={field.value}
-                  onValueChange={field.onChange}
-                  disabled={loading}
-                >
-                  <SelectTrigger id="productId">
-                    <SelectValue placeholder="Выберите изделие">
-                      {
-                        products.find(
-                          (product) => String(product.id) === productId,
-                        )?.name
-                      }
-                    </SelectValue>
-                  </SelectTrigger>
-
-                  <SelectContent>
-                    {products.map((product) => (
-                      <SelectItem key={product.id} value={String(product.id)}>
-                        {product.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
-            /> */}
-
             {form.formState.errors.productId && (
               <p className="text-sm text-destructive">
                 {form.formState.errors.productId.message}

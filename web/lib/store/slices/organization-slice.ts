@@ -11,6 +11,7 @@ export interface OrganizationState {
   organizationsLoading: boolean;
 
   fetchOrganizations: () => Promise<void>;
+  addOrganization: (name: string) => Promise<OrganizationResponse | undefined>;
 
   setOrganization: (organizationId: number | null) => void;
 }
@@ -48,6 +49,30 @@ export const useOrganizationSlice: StateCreator<
     }
   },
 
+  async addOrganization(name: string) {
+    try {
+      set({ organizationsLoading: true });
+
+      return await apiRequest<OrganizationResponse>("/organization", {
+        method: "POST",
+        body: JSON.stringify({ name: name }),
+      });
+    } catch (error) {
+      toast.add({
+        title: "Ошибка добавления организации",
+        description:
+          error instanceof ApiError
+            ? statusMapping.add[error.status]
+            : "Неизвестаная оишбка",
+        type: "error",
+      });
+
+      console.error(error);
+    } finally {
+      set({ organizationsLoading: false });
+    }
+  },
+
   setOrganization(organizationId) {
     set({ organizationId });
   },
@@ -56,5 +81,9 @@ export const useOrganizationSlice: StateCreator<
 const statusMapping: StatusMapping = {
   find: {
     500: "Ошибка сервера",
+  },
+  add: {
+    500: "Ошибка сервера",
+    409: "Организация с таким именем уже создана",
   },
 };

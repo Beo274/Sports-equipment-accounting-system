@@ -52,7 +52,7 @@ export default function Order({ order }: OrderProps) {
         </ItemTitle>
       </ItemHeader>
       <ItemContent>
-        <ItemActions className="flex-row justify-between p-1">
+        <ItemActions className="flex-row justify-between py-2 px-1">
           <div className="flex">
             <Button
               onClick={() => {
