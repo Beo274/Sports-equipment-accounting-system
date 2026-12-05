@@ -2,11 +2,12 @@ import { toast } from "@/components/ui/toast";
 import { apiRequest, StatusMapping } from "@/lib/api/client";
 import ApiError from "@/types/apiError";
 import { ProductPage, ProductResponse } from "@/types/product/response";
-import { create } from "zustand";
+import { StateCreator } from "zustand";
+import { Store } from "..";
 
-interface ProductState {
+export interface ProductState {
   products: ProductResponse[];
-  loading: boolean;
+  productLoading: boolean;
   error: ApiError | null | string;
 
   fetchAll: () => Promise<void>;
@@ -14,14 +15,16 @@ interface ProductState {
 
 const DEFAULT_LIMIT = 100;
 
-export const useProductSlice = create<ProductState>((set) => ({
-  loading: false,
+export const useProductSlice: StateCreator<Store, [], [], ProductState> = (
+  set,
+) => ({
+  productLoading: false,
   products: [],
   error: null,
 
   async fetchAll() {
     try {
-      set({ loading: true });
+      set({ productLoading: true });
       const page: ProductPage = await apiRequest(
         `/product/getAll?limit=${DEFAULT_LIMIT}`,
       );
@@ -41,11 +44,13 @@ export const useProductSlice = create<ProductState>((set) => ({
         },
         type: "error",
       });
+
+      console.error(error);
     } finally {
-      set({ loading: false });
+      set({ productLoading: false });
     }
   },
-}));
+});
 
 const statusMapping: StatusMapping = {
   fetch: {

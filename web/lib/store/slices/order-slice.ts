@@ -8,14 +8,14 @@ import {
   UpdateOrderPositionDto,
 } from "@/types/orders/request";
 import { OrderResponse } from "@/types/orders/response";
-import { create } from "zustand";
+import { StateCreator } from "zustand";
+import { Store } from "..";
 
-interface OrderState {
+export interface OrderState {
   orders: OrderResponse[];
-  organizationId: number | null;
 
   error: ApiError | string | null;
-  loading: boolean;
+  ordersLoading: boolean;
   clearError: () => void;
 
   orderDetails: {
@@ -62,14 +62,16 @@ interface OrderState {
     itemId: number,
     unitPrice: number,
   ) => void;
-  setOrganizationId: (id: number | null) => void;
   clearOrders: () => void;
   deleteOrderItem: (orderId: number, itemId: number) => void;
 }
 
-export const useOrderSlice = create<OrderState>((set, state) => ({
+export const useOrderSlice: StateCreator<Store, [], [], OrderState> = (
+  set,
+  get,
+) => ({
   orders: [],
-  loading: false,
+  ordersLoading: false,
   organizationId: null,
   error: null,
 
@@ -143,11 +145,12 @@ export const useOrderSlice = create<OrderState>((set, state) => ({
 
   async fetchOrders() {
     try {
-      set({ loading: true });
+      set({ ordersLoading: true });
 
       let orders: OrderResponse[];
-      if (state().organizationId !== null) {
-        orders = await apiRequest(`/order/organization/${this.organizationId}`);
+      const organizationId = get().organizationId;
+      if (organizationId !== null) {
+        orders = await apiRequest(`/order/organization/${organizationId}`);
       } else {
         orders = await apiRequest(`/order`);
       }
@@ -167,14 +170,16 @@ export const useOrderSlice = create<OrderState>((set, state) => ({
         },
         type: "error",
       });
+
+      console.error(error);
     } finally {
-      set({ loading: false });
+      set({ ordersLoading: false });
     }
   },
 
   async createOrder(req) {
     try {
-      set({ loading: true });
+      set({ ordersLoading: true });
 
       const order: OrderResponse = await apiRequest(`/order`, {
         method: "POST",
@@ -196,14 +201,16 @@ export const useOrderSlice = create<OrderState>((set, state) => ({
         },
         type: "error",
       });
+
+      console.error(error);
     } finally {
-      set({ loading: false });
+      set({ ordersLoading: false });
     }
   },
 
   async addPosition(id, req) {
     try {
-      set({ loading: true });
+      set({ ordersLoading: true });
 
       const order: OrderResponse = await apiRequest(`/order/${id}`, {
         method: "POST",
@@ -225,14 +232,16 @@ export const useOrderSlice = create<OrderState>((set, state) => ({
         },
         type: "error",
       });
+
+      console.error(error);
     } finally {
-      set({ loading: false });
+      set({ ordersLoading: false });
     }
   },
 
   async deleteOrder(id) {
     try {
-      set({ loading: true });
+      set({ ordersLoading: true });
 
       await apiRequest(`/order/${id}`, { method: "DELETE" });
     } catch (error) {
@@ -249,14 +258,16 @@ export const useOrderSlice = create<OrderState>((set, state) => ({
         },
         type: "error",
       });
+
+      console.error(error);
     } finally {
-      set({ loading: false });
+      set({ ordersLoading: false });
     }
   },
 
   async deleteOrderPosition(orderId, position) {
     try {
-      set({ loading: true });
+      set({ ordersLoading: true });
 
       await apiRequest(`/order/${orderId}/${position}`, { method: "DELETE" });
     } catch (error) {
@@ -273,14 +284,16 @@ export const useOrderSlice = create<OrderState>((set, state) => ({
         },
         type: "error",
       });
+
+      console.error(error);
     } finally {
-      set({ loading: false });
+      set({ ordersLoading: false });
     }
   },
 
   async updateOrderPosition(id, position, req) {
     try {
-      set({ loading: true });
+      set({ ordersLoading: true });
 
       const order: OrderResponse = await apiRequest(
         `/order/${id}/${position}`,
@@ -302,14 +315,16 @@ export const useOrderSlice = create<OrderState>((set, state) => ({
         },
         type: "error",
       });
+
+      console.error(error);
     } finally {
-      set({ loading: false });
+      set({ ordersLoading: false });
     }
   },
 
   async changeOrderStatus(id, status) {
     try {
-      set({ loading: true });
+      set({ ordersLoading: true });
 
       const order: OrderResponse = await apiRequest(
         `/order/${id}?status=${status}`,
@@ -331,8 +346,10 @@ export const useOrderSlice = create<OrderState>((set, state) => ({
         },
         type: "error",
       });
+
+      console.error(error);
     } finally {
-      set({ loading: false });
+      set({ ordersLoading: false });
     }
   },
 
@@ -359,10 +376,6 @@ export const useOrderSlice = create<OrderState>((set, state) => ({
         ),
       };
     }),
-
-  setOrganizationId(id) {
-    set({ organizationId: id });
-  },
 
   clearOrders() {
     set({ orders: [] });
@@ -410,7 +423,7 @@ export const useOrderSlice = create<OrderState>((set, state) => ({
       };
     });
   },
-}));
+});
 
 const statusMapping: StatusMapping = {
   get: {

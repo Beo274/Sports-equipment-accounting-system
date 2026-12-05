@@ -1,8 +1,8 @@
 import { Dialog, DialogContent, DialogTitle } from "../ui/dialog";
 import { useCallback } from "react";
 import OrderItem from "./order-item";
-import { useOrderSlice } from "@/lib/store/slices/order-slice";
 import { ScrollArea } from "../ui/scroll-area";
+import { useStore } from "@/lib/store";
 
 interface OrderDetailsModalProps {
   isOpen: boolean;
@@ -15,7 +15,7 @@ export default function OrderDetailsModal({
   onOpenChange,
   selectedOrderId,
 }: OrderDetailsModalProps) {
-  const selectedOrder = useOrderSlice(
+  const selectedOrder = useStore(
     (state) =>
       state.orders.find((order) => order.id === selectedOrderId) ?? null,
   );
@@ -29,16 +29,21 @@ export default function OrderDetailsModal({
       <>
         <DialogTitle>Детали заказа #{selectedOrder?.id}</DialogTitle>
         <ScrollArea className={"h-50"}>
-          <ul>
-            {selectedOrder.items.map((item) => (
-              <OrderItem
-                key={item.position}
-                orderItem={item}
-                orderId={selectedOrder.id}
-              />
-            ))}
-          </ul>
+          {selectedOrder.items.length !== 0 ? (
+            <ul>
+              {selectedOrder.items.map((item) => (
+                <OrderItem
+                  key={item.position}
+                  orderItem={item}
+                  orderId={selectedOrder.id}
+                />
+              ))}
+            </ul>
+          ) : (
+            <p className="text-center">В заказ не добавлены позиции</p>
+          )}
         </ScrollArea>
+
         <p>Итог: {selectedOrder.cost}</p>
       </>
     );

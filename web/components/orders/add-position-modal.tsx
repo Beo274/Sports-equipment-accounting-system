@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 import { Dialog, DialogContent, DialogFooter, DialogTitle } from "../ui/dialog";
-import { useProductSlice } from "@/lib/store/slices/product-slice";
 import { CreateOrderPositionDto } from "@/types/orders/request";
 import { Controller, useForm } from "react-hook-form";
 import { Button } from "../ui/button";
@@ -16,6 +15,7 @@ import {
   ComboboxList,
 } from "../ui/combobox";
 import { ProductResponse } from "@/types/product/response";
+import { useStore } from "@/lib/store";
 
 interface AddPositionModalProps {
   isOpen: boolean;
@@ -35,7 +35,7 @@ export default function AddPositionModal({
   onOpenChange,
   onSubmit,
 }: AddPositionModalProps) {
-  const { products, fetchAll, loading } = useProductSlice();
+  const { products, fetchAll, productLoading: loading } = useStore();
 
   const form = useForm<FormValues>({
     defaultValues: {

@@ -2,8 +2,8 @@ import { OrderItemResponse } from "@/types/orders/response";
 import { Item, ItemActions, ItemContent } from "../ui/item";
 import { Button } from "../ui/button";
 import { Minus, Plus, Trash } from "lucide-react";
-import { useOrderSlice } from "@/lib/store/slices/order-slice";
 import EditableNumberLabel from "../ui/editable-number-label";
+import { useStore } from "@/lib/store";
 
 interface OrderItemProps {
   orderId: number;
@@ -19,8 +19,8 @@ export default function OrderItem({ orderId, orderItem }: OrderItemProps) {
     updateOrderPosition,
     updateOrderItemQuantity,
     updateOrderItemPrice,
-    loading,
-  } = useOrderSlice();
+    ordersLoading: loading,
+  } = useStore();
 
   const incrementQuantity = () => {
     if (orderItem.quantity < MAX_QUANTITY) {
